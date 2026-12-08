@@ -3,7 +3,7 @@
 一款原創的 **八年養成物語**，向 1990 年代經典美少女養成遊戲致敬。  
 純 HTML / CSS / JavaScript，無框架、無後端，開箱即玩。
 
-### ▶ [線上遊玩](https://davidlee-JoJo.github.io/starlight-princess/)
+### ▶ [線上遊玩](https://davidlee-jojo.github.io/starlight-princess/)
 
 ![星願公主標題畫面](assets/screenshots/title.jpg)
 
