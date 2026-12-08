@@ -298,14 +298,14 @@
   }
 
   function cgBackground(cg) {
-    return ART_PNG
-      ? `url('assets/img/cg/${cg}.png'),url('assets/img/cg/${cg}.svg')`
+    return ART_FINAL
+      ? `url('assets/img/cg/${cg}.webp')`
       : `url('assets/img/cg/${cg}.svg')`;
   }
 
   function setTitleBackground() {
-    els.titleBg.style.backgroundImage = ART_PNG
-      ? "url('assets/img/bg/bg_title.png'),url('assets/img/bg/bg_title.svg')"
+    els.titleBg.style.backgroundImage = ART_FINAL
+      ? "url('assets/img/bg/bg_title.webp')"
       : "url('assets/img/bg/bg_title.svg')";
   }
 
@@ -657,7 +657,10 @@
       if (ev) {
         waitingForContinue = false;
         setScene(EVENT_SCENES[ev.id] || "home_day");
-        setTimeout(() => showEvent(ev), 300);
+        setTimeout(
+          () => showEvent({ kind: state.pendingEvent.kind, id: ev.id, data: ev }),
+          300
+        );
         return;
       }
     }
@@ -725,27 +728,31 @@
     if (!force && img.dataset.key === key) return;
     img.dataset.key = key;
     const svg = `assets/img/portraits/portrait_${key}.svg`;
-    const png = `assets/img/portraits/portrait_${key}.png`;
+    const webp = `assets/img/portraits/portrait_${key}.webp`;
     const token = ++portraitToken;
+    img.onload = null;
+    img.onerror = null;
     img.classList.add("is-changing");
     img.alt = state ? `${state.name}，${MOOD_LABELS[mood] || ""}` : "星璃";
 
-    if (!ART_PNG) {
+    if (!ART_FINAL) {
       img.src = svg;
       portraitCache.set(key, svg);
     } else if (portraitCache.has(key)) {
       img.src = portraitCache.get(key);
     } else {
-      img.src = svg;
-      const probe = new Image();
-      probe.onload = () => {
-        portraitCache.set(key, png);
-        if (token === portraitToken) img.src = png;
+      img.onload = () => {
+        if (token !== portraitToken) return;
+        img.onload = null;
+        portraitCache.set(key, webp);
       };
-      probe.onerror = () => {
+      img.onerror = () => {
+        if (token !== portraitToken) return;
+        img.onerror = null;
         portraitCache.set(key, svg);
+        img.src = svg;
       };
-      probe.src = png;
+      img.src = webp;
     }
 
     setTimeout(() => img.classList.remove("is-changing"), 180);
@@ -929,8 +936,8 @@
     currentScene = key;
     const layer = sceneIndex++ % 2 === 0 ? els.sceneA : els.sceneB;
     const other = layer === els.sceneA ? els.sceneB : els.sceneA;
-    layer.style.backgroundImage = ART_PNG
-      ? `url('assets/img/bg/${scene.bg}.png'),url('assets/img/bg/${scene.bg}.svg')`
+    layer.style.backgroundImage = ART_FINAL
+      ? `url('assets/img/bg/${scene.bg}.webp')`
       : `url('assets/img/bg/${scene.bg}.svg')`;
     els.sceneLabel.textContent = scene.name;
     requestAnimationFrame(() => {
@@ -1177,7 +1184,7 @@
   }
 
   function showEvent(event) {
-    const data = event.data || rehydrateEvent(event)?.data;
+    const data = event.data || rehydrateEvent(event);
     if (!data) {
       busy = false;
       showContinue(true);

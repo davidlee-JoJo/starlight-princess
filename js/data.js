@@ -2,9 +2,8 @@
    資料層：能力、活動、事件、結局
    所有角色、劇情與美術皆為原創。 */
 
-// 最終 PNG 立繪／背景／CG 放入 assets 後，將此設為 true，
-// 或開啟 index.html?art=png 預覽。預設使用原創 SVG 佔位美術。
-const ART_PNG = new URLSearchParams(location.search).get("art") === "png";
+// 最終 WebP 美術已內建；加上 ?art=svg 可預覽原創 SVG 佔位圖。
+const ART_FINAL = new URLSearchParams(location.search).get("art") !== "svg";
 
 const GAME = {
   title: "星願公主",

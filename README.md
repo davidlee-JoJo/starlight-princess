@@ -90,15 +90,18 @@ Project04/
 │  └─ game.js        # 遊戲主邏輯
 ├─ assets/
 │  ├─ img/
-│  │  ├─ portraits/  # 立繪（目前為原創 SVG 佔位圖）
-│  │  ├─ bg/         # 場景背景
-│  │  ├─ cg/         # 結局 CG
+│  │  ├─ portraits/  # 最終立繪 WebP（800x1000，透明背景）＋ SVG 備援
+│  │  ├─ bg/         # 最終場景背景 WebP（1600x900）＋ SVG 備援
+│  │  ├─ cg/         # 最終結局 CG WebP（1600x900）＋ SVG 備援
 │  │  ├─ ui/         # 已去背、切圖、WebP 化的 UI 素材
 │  │  └─ favicon.svg
 │  └─ screenshots/   # README 用截圖
 └─ tools/
-   ├─ server.mjs         # 本機靜態伺服器
-   ├─ process-ui.mjs     # UI 素材去背、切圖、WebP 化
+   ├─ server.mjs            # 本機靜態伺服器
+   ├─ check-assets.mjs      # 美術／參照／JS 語法檢查（npm test）
+   ├─ process-final-art.mjs # 最終 PNG → WebP 轉檔
+   ├─ inspect-art.mjs       # 產生美術聯絡表，方便檢查
+   ├─ process-ui.mjs        # UI 素材去背、切圖、WebP 化
    ├─ make-placeholders.mjs # 產生 SVG 立繪佔位圖
    └─ make-backgrounds.mjs  # 產生 SVG 背景與結局 CG
 ```
@@ -125,25 +128,38 @@ http://localhost:4173
 
 ## 美術素材狀態
 
-目前立繪、背景與結局 CG 使用**原創 SVG 佔位美術**，遊戲已可完整遊玩。  
-UI 素材（Logo、分隔線、角落裝飾、圖示、星之碎片、紙紋）已完成去背、切圖與 WebP 優化。
+立繪、背景與結局 CG 的最終美術已整合完成：
 
-### 替換成正式 PNG
+- **立繪** 15 張（3 個成長階段 × 5 種心情），800×1000、透明背景 WebP。
+- **背景** 8 張，1600×900 WebP。
+- **結局 CG** 11 張，1600×900 WebP。
+- UI 素材（Logo、分隔線、角落裝飾、圖示、星之碎片、紙紋）皆已去背、切圖與 WebP 優化。
 
-將檔案放到對應資料夾，使用以下命名：
+遊戲預設載入最終 WebP 美術；找不到立繪時會自動退回同名的 SVG 佔位圖。
+若要預覽原創 SVG 佔位美術，開啟 `index.html?art=svg`。
 
-```text
-assets/img/portraits/portrait_{child,teen,adult}_{neutral,happy,sad,angry,surprised}.png
-assets/img/bg/bg_{home_day,home_night,town,castle,forest,church,night,title}.png
-assets/img/cg/cg_{star_goddess,queen,princess,mage,knight,artist,scholar,lady,merchant,commoner,dark_queen}.png
+### 重新產生最終美術
+
+原始 PNG 放在 `ART_SRC` 指定的資料夾（預設為本機的
+`.gemini/antigravity/scratch/starlight-princess/assets/img`），執行：
+
+```bash
+npm run art
 ```
 
-接著任選一種方式啟用 PNG：
+轉檔會輸出：
 
-- 在 `js/data.js` 將 `ART_PNG` 的預設值改為 `true`，或
-- 開啟 `index.html?art=png`。
+```text
+assets/img/portraits/portrait_{child,teen,adult}_{neutral,happy,sad,angry,surprised}.webp
+assets/img/bg/bg_{home_day,home_night,town,castle,forest,church,night,title}.webp
+assets/img/cg/cg_{star_goddess,queen,princess,mage,knight,artist,scholar,lady,merchant,commoner,dark_queen}.webp
+```
 
-找不到 PNG 時會自動退回 SVG 佔位圖。
+也可以設定環境變數指定其他來源：
+
+```powershell
+$env:ART_SRC="D:/art/starlight-princess/assets/img"; npm run art
+```
 
 ---
 
@@ -161,6 +177,18 @@ assets/img/cg/cg_{star_goddess,queen,princess,mage,knight,artist,scholar,lady,me
 ## 開發工具
 
 ```bash
+# 啟動本機伺服器
+npm start
+
+# 檢查美術檔案、尺寸、透明度、參照與 JS 語法
+npm test
+
+# 最終 PNG → WebP（需要 sharp）
+npm run art
+
+# 產生立繪／背景／CG 聯絡表（輸出到 assets/img/_inspect/）
+node tools/inspect-art.mjs
+
 # 重新處理 UI 素材（需要 sharp）
 node tools/process-ui.mjs
 

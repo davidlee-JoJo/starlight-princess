@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node tools/server.mjs",
+    "test": "node tools/check-assets.mjs",
+    "art": "node tools/process-final-art.mjs"
   },
   "keywords": [],
   "author": "",
