@@ -670,7 +670,8 @@
       showContinue(true);
     } else {
       setScene("home_day");
-      setPortrait(stageForAge(turnInfo(state.turn).age), defaultMood());
+      state.portraitMood = defaultMood();
+      renderPortrait(true);
       say(
         "旁白",
         `歡迎回來。第 ${turnInfo(state.turn).year} 年，${state.name}今年 ${turnInfo(state.turn).age} 歲。`
