@@ -426,8 +426,9 @@
     els.btnPrologueStart.addEventListener("click", () => {
       els.dialogPrologue.close();
       busy = false;
+      state.portraitMood = defaultMood();
       setScene("home_day");
-      setPortrait(stageForAge(turnInfo(state.turn).age), defaultMood());
+      renderPortrait(true);
       say(
         "旁白",
         `第 1 年開始了。${state.name}今年 10 歲。這個月，你想讓她做些什麼？`
@@ -992,7 +993,7 @@
     state.portraitMood = result.portraitMood;
 
     setScene(activity.scene);
-    setPortrait(stageForAge(turnInfo(state.turn).age), result.portraitMood, true);
+    renderPortrait(true);
     renderTopbar();
     renderMeters();
     renderStats(result.deltas);
