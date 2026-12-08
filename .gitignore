@@ -1,0 +1,7 @@
+node_modules/
+assets/img/ui/_source/
+assets/img/**/_preview*
+assets/img/**/_frame_debug*
+*.log
+.DS_Store
+Thumbs.db

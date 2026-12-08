@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1a33">
+  <meta name="description" content="星願公主 Starlight Princess — 一款原創的八年養成物語，向經典美少女養成遊戲致敬。">
+  <title>星願公主 · Starlight Princess</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/img/bg/bg_title.svg">
+  <link rel="preload" as="image" href="assets/img/ui/logo_starlight.webp">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- ═══════════ 標題畫面 ═══════════ -->
+    <section class="screen screen-title" id="screen-title" aria-label="標題畫面">
+      <div class="title-bg" id="title-bg" aria-hidden="true"></div>
+      <div class="title-shade" aria-hidden="true"></div>
+      <div class="title-stars" aria-hidden="true">
+        <span class="twinkle t1">✦</span>
+        <span class="twinkle t2">✧</span>
+        <span class="twinkle t3">✦</span>
+        <span class="shooting"></span>
+      </div>
+      <div class="title-content">
+        <picture class="title-logo">
+          <source srcset="assets/img/ui/logo_starlight.webp" type="image/webp">
+          <img src="assets/img/ui/logo_starlight.png" alt="星願公主 Starlight Princess" width="1088" height="467">
+        </picture>
+        <p class="title-tagline">八年養成物語 · 向經典致敬</p>
+        <div class="title-menu">
+          <button class="btn btn-primary" id="btn-new" type="button">
+            <span class="btn-star" aria-hidden="true">✦</span> 新的旅程
+          </button>
+          <button class="btn" id="btn-continue" type="button" disabled>
+            繼續旅程
+          </button>
+          <button class="btn" id="btn-gallery-title" type="button">結局畫廊</button>
+          <button class="btn btn-ghost" id="btn-settings-title" type="button">設定</button>
+        </div>
+        <p class="title-note">原創致敬作品 · 角色、劇情與美術皆為原創</p>
+      </div>
+      <div class="title-corner tl" aria-hidden="true"></div>
+      <div class="title-corner br" aria-hidden="true"></div>
+    </section>
+
+    <!-- ═══════════ 遊戲畫面 ═══════════ -->
+    <section class="screen screen-game" id="screen-game" hidden aria-label="養成遊戲">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="brand-star" aria-hidden="true">✦</span>
+          <span class="brand-name">星願公主</span>
+        </div>
+        <div class="topbar-info">
+          <span class="chip" id="turn-chip">第 1 年 · 1–2 月</span>
+          <span class="chip chip-money" title="金錢">
+            <img src="assets/img/ui/icons/money.webp" alt="" width="20" height="20">
+            <span id="money-value">500</span><span class="unit">G</span>
+          </span>
+          <span class="chip" id="age-chip">10 歲</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-music" type="button" title="音樂開關" aria-label="音樂開關" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-log" type="button" title="日誌" aria-label="日誌">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 8h8M8 12h8M8 16h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-save" type="button" title="存檔" aria-label="存檔">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5V3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 3v6h8V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-settings" type="button" title="設定" aria-label="設定">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.7 7.7 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-2.6-1.5L14.1 2h-4.2l-.4 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4.2l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.3.9 2-3.4-2-1.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="game-grid">
+        <!-- 左：角色 -->
+        <aside class="panel hero-panel" aria-label="星璃的狀態">
+          <div class="portrait-frame">
+            <div class="portrait-glow" aria-hidden="true"></div>
+            <img id="portrait" class="portrait" src="assets/img/portraits/portrait_child_neutral.svg" alt="星璃" width="600" height="760">
+            <span class="portrait-mood" id="mood-badge">平靜</span>
+            <span class="portrait-age" id="portrait-age">10 歲</span>
+          </div>
+          <div class="hero-name">
+            <h1 id="daughter-name">星璃</h1>
+            <p id="daughter-sub">見習星之少女</p>
+          </div>
+          <div class="meters">
+            <div class="meter meter-stress">
+              <div class="meter-head">
+                <span><img src="assets/img/ui/icons/stress.webp" alt="" width="16" height="16"> 壓力</span>
+                <strong id="stress-value">10</strong>
+              </div>
+              <div class="meter-track" role="progressbar" aria-label="壓力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10" id="stress-bar-wrap">
+                <span class="meter-fill" id="stress-bar" style="width:10%"></span>
+              </div>
+            </div>
+            <div class="meter meter-mood">
+              <div class="meter-head">
+                <span><img src="assets/img/ui/icons/mood.webp" alt="" width="16" height="16"> 心情</span>
+                <strong id="mood-value">70</strong>
+              </div>
+              <div class="meter-track" role="progressbar" aria-label="心情" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70" id="mood-bar-wrap">
+                <span class="meter-fill" id="mood-bar" style="width:70%"></span>
+              </div>
+            </div>
+          </div>
+          <div class="stats" id="stats" aria-label="能力值"></div>
+          <div class="hero-footer">
+            <img src="assets/img/ui/ui_star_fragment.webp" alt="" width="34" height="34" class="fragment-mini">
+            <div>
+              <span class="fragment-label">星之碎片</span>
+              <strong id="fragment-count">0 / 3</strong>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 中：場景 -->
+        <section class="panel stage-panel" aria-label="場景與對話">
+          <div class="scene" id="scene">
+            <div class="scene-layer" id="scene-a"></div>
+            <div class="scene-layer" id="scene-b"></div>
+            <div class="scene-shade" aria-hidden="true"></div>
+            <div class="scene-top">
+              <span class="scene-label" id="scene-label">星丘小屋</span>
+              <span class="turn-progress"><span id="turn-now">1</span> / 48</span>
+            </div>
+            <div class="scene-bottom">
+              <div class="dialogue" id="dialogue" tabindex="0" aria-label="對話">
+                <div class="dialogue-head">
+                  <span class="speaker" id="speaker">旁白</span>
+                  <span class="dialogue-deco" aria-hidden="true">✦</span>
+                </div>
+                <p class="dialogue-text" id="dialogue-text">星丘的風輕輕吹過窗邊。今天，要讓星璃做些什麼呢？</p>
+                <p class="sr-only" id="sr-dialogue" aria-live="polite" aria-atomic="true"></p>
+              </div>
+              <button class="btn btn-continue" id="btn-continue-turn" type="button" hidden>
+                繼續 <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+          <div class="turn-summary" id="turn-summary" aria-live="polite">
+            <span class="summary-label">本月成果</span>
+            <div class="summary-chips" id="summary-chips">
+              <span class="summary-empty">選擇一項活動，開始這個月的生活。</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右：活動 -->
+        <aside class="panel action-panel" aria-label="活動選擇">
+          <div class="action-head">
+            <div>
+              <h2>這個月要做什麼？</h2>
+              <p id="action-hint">選擇一項活動，培養星璃的能力。</p>
+            </div>
+            <span class="action-deco" aria-hidden="true">✦</span>
+          </div>
+          <div class="tabs" role="tablist" aria-label="活動分類" id="tabs"></div>
+          <div class="activity-list" id="activity-list" role="tabpanel"></div>
+          <div class="action-footer">
+            <span id="turn-counter">第 1 / 48 回合</span>
+            <span class="autosave-note">自動存檔</span>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ═══════════ 結局畫面 ═══════════ -->
+    <section class="screen screen-ending" id="screen-ending" hidden aria-label="結局">
+      <div class="ending-bg" id="ending-bg" aria-hidden="true"></div>
+      <div class="ending-shade" aria-hidden="true"></div>
+      <div class="ending-content">
+        <p class="ending-kicker">— 結局 —</p>
+        <h1 id="ending-title">星之女神</h1>
+        <p class="ending-sub" id="ending-sub">The Star Goddess</p>
+        <div class="ending-rule" aria-hidden="true"></div>
+        <div class="ending-text" id="ending-text"></div>
+        <div class="ending-stats" id="ending-stats" aria-label="最終能力值"></div>
+        <div class="ending-actions">
+          <button class="btn btn-primary" id="btn-ending-again" type="button">再玩一次</button>
+          <button class="btn" id="btn-ending-gallery" type="button">結局畫廊</button>
+          <button class="btn btn-ghost" id="btn-ending-title" type="button">回到標題</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══════════ 對話框 ═══════════ -->
+
+  <!-- 新遊戲 -->
+  <dialog class="game-dialog" id="dialog-new" aria-labelledby="new-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <p class="dialog-kicker">新的旅程</p>
+        <h2 id="new-title">為她取一個名字</h2>
+        <button class="dialog-close" type="button" data-close="dialog-new" aria-label="關閉">×</button>
+      </div>
+      <form id="new-form">
+        <label class="field-label" for="name-input">星璃的名字</label>
+        <input class="text-input" id="name-input" name="name" type="text" maxlength="8" value="星璃" autocomplete="off" required>
+        <p class="field-note">1–8 個字。她會帶著這個名字，走過接下來的八年。</p>
+
+        <fieldset class="blessing-field">
+          <legend class="field-label">星辰的祝福</legend>
+          <div class="blessing-grid" id="blessing-grid"></div>
+        </fieldset>
+
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" type="button" data-close="dialog-new">取消</button>
+          <button class="btn btn-primary" type="submit">開始養育</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 序章 -->
+  <dialog class="game-dialog dialog-story" id="dialog-prologue" aria-labelledby="prologue-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <p class="dialog-kicker">序章</p>
+        <h2 id="prologue-title">流星墜落之夜</h2>
+      </div>
+      <div class="prologue-art" aria-hidden="true">
+        <img src="assets/img/ui/ui_star_fragment.webp" alt="" width="120" height="120">
+      </div>
+      <div class="prologue-text" id="prologue-text">
+        <p>八年前，你在星丘上發現了一個女孩。她坐在隕石坑裡，懷裡抱著一枚發光的碎片，抬頭看著你，眼睛像兩顆剛誕生的星星。</p>
+        <p>星之 Oracle 說，她背負著星辰的祝福，也背負著自己的選擇。你決定收養她，給她一個家，讓她用自己的方式長大。</p>
+        <p>八年後，她會成為什麼樣的人？</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" id="btn-prologue-start" type="button">開始八年之旅</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 事件 -->
+  <dialog class="game-dialog dialog-event" id="dialog-event" aria-labelledby="event-title" closedby="none">
+    <div class="dialog-inner">
+      <div class="event-head">
+        <img id="event-icon" class="event-icon" src="assets/img/ui/events/star.webp" alt="" width="72" height="72">
+        <div>
+          <p class="dialog-kicker" id="event-kicker">事件</p>
+          <h2 id="event-title">事件標題</h2>
+        </div>
+      </div>
+      <p class="event-text" id="event-text"></p>
+      <div class="event-choices" id="event-choices"></div>
+      <div class="event-result" id="event-result" aria-live="polite" hidden>
+        <p id="event-result-text"></p>
+      </div>
+      <div class="dialog-actions" id="event-actions">
+        <button class="btn btn-primary" id="btn-event-continue" type="button" hidden>回到養成</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 設定 -->
+  <dialog class="game-dialog" id="dialog-settings" aria-labelledby="settings-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <p class="dialog-kicker">設定</p>
+        <h2 id="settings-title">遊戲設定</h2>
+        <button class="dialog-close" type="button" data-close="dialog-settings" aria-label="關閉">×</button>
+      </div>
+      <div class="settings-list">
+        <label class="switch-row">
+          <span><strong>背景音樂</strong><small>音樂盒風格的即時合成 BGM</small></span>
+          <input type="checkbox" id="setting-bgm" checked>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <label class="switch-row">
+          <span><strong>音效</strong><small>按鈕、能力提升與事件音效</small></span>
+          <input type="checkbox" id="setting-sfx" checked>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <label class="select-row">
+          <span><strong>文字速度</strong><small>對話逐字顯示的速度</small></span>
+          <select id="setting-speed">
+            <option value="slow">慢</option>
+            <option value="normal" selected>中</option>
+            <option value="fast">快</option>
+            <option value="instant">立即顯示</option>
+          </select>
+        </label>
+      </div>
+      <div class="settings-danger">
+        <p><strong>重新開始</strong><small>這會清除目前的自動存檔，但保留結局畫廊。</small></p>
+        <button class="btn btn-danger" id="btn-reset-save" type="button">清除存檔</button>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-primary" type="button" data-close="dialog-settings">完成</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 畫廊 -->
+  <dialog class="game-dialog dialog-gallery" id="dialog-gallery" aria-labelledby="gallery-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <p class="dialog-kicker">收藏</p>
+        <h2 id="gallery-title">結局畫廊</h2>
+        <button class="dialog-close" type="button" data-close="dialog-gallery" aria-label="關閉">×</button>
+      </div>
+      <p class="gallery-note" id="gallery-note">解鎖的結局會收藏在這裡。</p>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close="dialog-gallery">關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 日誌 -->
+  <dialog class="game-dialog dialog-log" id="dialog-log" aria-labelledby="log-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <p class="dialog-kicker">回憶</p>
+        <h2 id="log-title">星璃的日誌</h2>
+        <button class="dialog-close" type="button" data-close="dialog-log" aria-label="關閉">×</button>
+      </div>
+      <div class="log-list" id="log-list"></div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close="dialog-log">關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 結局詳情（畫廊用） -->
+  <dialog class="game-dialog dialog-ending-detail" id="dialog-ending-detail" aria-labelledby="detail-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <p class="dialog-kicker">結局回顧</p>
+        <h2 id="detail-title">星之女神</h2>
+        <button class="dialog-close" type="button" data-close="dialog-ending-detail" aria-label="關閉">×</button>
+      </div>
+      <div class="detail-cg" id="detail-cg" aria-hidden="true"></div>
+      <div class="detail-text" id="detail-text"></div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" data-close="dialog-ending-detail">關閉</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 確認 -->
+  <dialog class="game-dialog dialog-confirm" id="dialog-confirm" aria-labelledby="confirm-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <p class="dialog-kicker">請確認</p>
+        <h2 id="confirm-title">確定要这么做嗎？</h2>
+      </div>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" id="btn-confirm-no" type="button">取消</button>
+        <button class="btn btn-danger" id="btn-confirm-yes" type="button">確定</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">這款遊戲需要 JavaScript 才能遊玩。請開啟瀏覽器的 JavaScript。</div>
+  </noscript>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

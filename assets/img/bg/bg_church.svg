@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img">
+  <defs>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="72%">
+      <stop offset=".55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#140F24" stop-opacity=".38"/>
+    </radialGradient>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12132E"/>
+      <stop offset=".45" stop-color="#242452"/>
+      <stop offset=".78" stop-color="#4B3F6B"/>
+      <stop offset="1" stop-color="#7A5F72"/>
+    </linearGradient>
+    <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A9CFE4"/>
+      <stop offset=".55" stop-color="#E6E3D0"/>
+      <stop offset="1" stop-color="#F7E6C4"/>
+    </linearGradient>
+    <linearGradient id="duskSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A4B7E"/>
+      <stop offset=".5" stop-color="#A2768A"/>
+      <stop offset="1" stop-color="#E8B78B"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3DFA8"/>
+      <stop offset=".5" stop-color="#C9A35C"/>
+      <stop offset="1" stop-color="#8A6A2E"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFF6D0" stop-opacity=".9"/>
+      <stop offset=".45" stop-color="#F3DFA0" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#F3DFA0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fireGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FFD27A" stop-opacity=".9"/>
+      <stop offset=".5" stop-color="#E77A3E" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#E77A3E" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur12"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="blur24"><feGaussianBlur stdDeviation="24"/></filter>
+    <filter id="blur40"><feGaussianBlur stdDeviation="40"/></filter>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#1A1428" flood-opacity=".22"/>
+    </filter>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="figureHair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C2348"/>
+      <stop offset="1" stop-color="#120F24"/>
+    </linearGradient>
+    <linearGradient id="figureDress" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E1A36"/>
+      <stop offset="1" stop-color="#0E0F22"/>
+    </linearGradient><linearGradient id="churchWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3558"/><stop offset="1" stop-color="#26223F"/></linearGradient></defs>
+  
+    <rect width="1600" height="900" fill="#2E2A46"/>
+    <path d="M0 0 H1600 V900 H0 Z" fill="url(#churchWall)"/>
+    <g fill="#1E1B36" stroke="#4A4268" stroke-width="4">
+      <path d="M0 0 H1600 V120 H0 Z"/>
+      <path d="M0 0 L300 120 L300 0 Z"/><path d="M1600 0 L1300 120 L1300 0 Z"/>
+    </g>
+    <g>
+      <path d="M600 120 Q600 40 800 40 Q1000 40 1000 120 V520 H600 Z" fill="#15142C"/>
+      <path d="M620 120 Q620 60 800 60 Q980 60 980 120 V500 H620 Z" fill="#1B1A36"/>
+      <g opacity=".95">
+        <path d="M800 60 L800 500" stroke="#C9A35C" stroke-width="6"/>
+        <path d="M620 300 H980" stroke="#C9A35C" stroke-width="6"/>
+        <path d="M800 60 L620 300 M800 60 L980 300 M800 500 L620 300 M800 500 L980 300" stroke="#C9A35C" stroke-width="3" opacity=".5"/>
+        <circle cx="800" cy="200" r="90" fill="#B25F6D" opacity=".55"/>
+        <circle cx="710" cy="300" r="60" fill="#5B7FA6" opacity=".55"/>
+        <circle cx="890" cy="300" r="60" fill="#6F9A76" opacity=".55"/>
+        <circle cx="800" cy="410" r="70" fill="#C9A35C" opacity=".5"/>
+      </g>
+      <circle cx="800" cy="270" r="230" fill="#F3DFA0" opacity=".1" filter="url(#blur40)"/>
+    </g>
+    <g opacity=".13">
+      <path d="M620 120 L420 900 L600 900 L760 120 Z" fill="#FFF4CE"/>
+      <path d="M980 120 L1180 900 L1000 900 L840 120 Z" fill="#FFF4CE"/>
+    </g>
+    <g fill="#3A3352" stroke="#1E1B36" stroke-width="3">
+      <rect x="100" y="520" width="300" height="40" rx="10"/>
+      <rect x="120" y="560" width="40" height="220"/>
+      <rect x="340" y="560" width="40" height="220"/>
+      <rect x="1200" y="520" width="300" height="40" rx="10"/>
+      <rect x="1220" y="560" width="40" height="220"/>
+      <rect x="1440" y="560" width="40" height="220"/>
+      <rect x="620" y="610" width="360" height="40" rx="8"/>
+      <rect x="660" y="650" width="40" height="180"/>
+      <rect x="900" y="650" width="40" height="180"/>
+      <rect x="700" y="740" width="200" height="34" rx="8"/>
+    </g>
+    <g fill="#C9A35C">
+      <rect x="700" y="600" width="200" height="16" rx="6"/>
+      <rect x="760" y="560" width="80" height="50" rx="6" fill="#F3DFA0"/>
+    </g>
+    <g>
+      
+        <rect x="520" y="500" width="10" height="80" rx="4" fill="#F4EAD8"/>
+        <ellipse cx="525" cy="496" rx="8" ry="14" fill="#FFE7A0" filter="url(#glow)"/>
+        <rect x="620" y="480" width="10" height="80" rx="4" fill="#F4EAD8"/>
+        <ellipse cx="625" cy="476" rx="8" ry="14" fill="#FFE7A0" filter="url(#glow)"/>
+        <rect x="700" y="500" width="10" height="80" rx="4" fill="#F4EAD8"/>
+        <ellipse cx="705" cy="496" rx="8" ry="14" fill="#FFE7A0" filter="url(#glow)"/>
+        <rect x="900" y="480" width="10" height="80" rx="4" fill="#F4EAD8"/>
+        <ellipse cx="905" cy="476" rx="8" ry="14" fill="#FFE7A0" filter="url(#glow)"/>
+        <rect x="980" y="500" width="10" height="80" rx="4" fill="#F4EAD8"/>
+        <ellipse cx="985" cy="496" rx="8" ry="14" fill="#FFE7A0" filter="url(#glow)"/>
+        <rect x="1080" y="480" width="10" height="80" rx="4" fill="#F4EAD8"/>
+        <ellipse cx="1085" cy="476" rx="8" ry="14" fill="#FFE7A0" filter="url(#glow)"/>
+    </g>
+    <path d="M0 720 H1600 V900 H0 Z" fill="#25213D"/>
+    <g stroke="#4A4268" stroke-width="2" opacity=".5">
+      <path d="M0 780 H1600"/><path d="M0 840 H1600"/>
+      <path d="M300 720 L180 900"/><path d="M600 720 L520 900"/><path d="M1000 720 L1080 900"/><path d="M1300 720 L1420 900"/>
+    </g>
+  
+  <rect width="1600" height="900" fill="url(#vignette)"/>
+</svg>

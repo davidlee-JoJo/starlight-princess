@@ -1,0 +1,102 @@
+{
+  "icons": {
+    "stamina": {
+      "png": "icons/stamina.png",
+      "webp": "icons/stamina.webp"
+    },
+    "intellect": {
+      "png": "icons/intellect.png",
+      "webp": "icons/intellect.webp"
+    },
+    "charm": {
+      "png": "icons/charm.png",
+      "webp": "icons/charm.webp"
+    },
+    "grace": {
+      "png": "icons/grace.png",
+      "webp": "icons/grace.webp"
+    },
+    "morality": {
+      "png": "icons/morality.png",
+      "webp": "icons/morality.webp"
+    },
+    "combat": {
+      "png": "icons/combat.png",
+      "webp": "icons/combat.webp"
+    },
+    "magic": {
+      "png": "icons/magic.png",
+      "webp": "icons/magic.webp"
+    },
+    "housework": {
+      "png": "icons/housework.png",
+      "webp": "icons/housework.webp"
+    },
+    "art": {
+      "png": "icons/art.png",
+      "webp": "icons/art.webp"
+    },
+    "money": {
+      "png": "icons/money.png",
+      "webp": "icons/money.webp"
+    },
+    "stress": {
+      "png": "icons/stress.png",
+      "webp": "icons/stress.webp"
+    },
+    "mood": {
+      "png": "icons/mood.png",
+      "webp": "icons/mood.webp"
+    }
+  },
+  "events": {
+    "cat": {
+      "png": "events/cat.png",
+      "webp": "events/cat.webp"
+    },
+    "letter": {
+      "png": "events/letter.png",
+      "webp": "events/letter.webp"
+    },
+    "cake": {
+      "png": "events/cake.png",
+      "webp": "events/cake.webp"
+    },
+    "moneybag": {
+      "png": "events/moneybag.png",
+      "webp": "events/moneybag.webp"
+    },
+    "potion": {
+      "png": "events/potion.png",
+      "webp": "events/potion.webp"
+    },
+    "sword": {
+      "png": "events/sword.png",
+      "webp": "events/sword.webp"
+    },
+    "star": {
+      "png": "events/star.png",
+      "webp": "events/star.webp"
+    },
+    "heart": {
+      "png": "events/heart.png",
+      "webp": "events/heart.webp"
+    },
+    "rain": {
+      "png": "events/rain.png",
+      "webp": "events/rain.webp"
+    },
+    "flame": {
+      "png": "events/flame.png",
+      "webp": "events/flame.webp"
+    },
+    "book": {
+      "png": "events/book.png",
+      "webp": "events/book.webp"
+    },
+    "tea": {
+      "png": "events/tea.png",
+      "webp": "events/tea.webp"
+    }
+  }
+}
