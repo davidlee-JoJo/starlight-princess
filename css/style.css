@@ -945,6 +945,13 @@ p {
   background: rgba(201, 163, 92, 0.1);
 }
 
+.summary-chip.micro {
+  color: #6a5b8f;
+  border-style: dashed;
+  border-color: rgba(123, 107, 176, 0.45);
+  background: rgba(123, 107, 176, 0.08);
+}
+
 /* ── 右側活動面板 ─────────────────────────── */
 
 .action-panel {
@@ -1974,6 +1981,137 @@ dialog.game-dialog[open] {
   transform: translate(-50%, 0);
 }
 
+/* ═══════════ 8-bit 類別過場 ═══════════ */
+
+.pixel-transition {
+  --pixel-accent: #f2c14e;
+  --pixel-accent2: #7fd1ff;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 6, 16, 0.78);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+
+.pixel-transition[hidden] {
+  display: none;
+}
+
+.pixel-transition.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pixel-transition[data-category="work"] {
+  --pixel-accent: #e0913a;
+  --pixel-accent2: #ffd166;
+}
+
+.pixel-transition[data-category="rest"] {
+  --pixel-accent: #8fd6c9;
+  --pixel-accent2: #b9a7ff;
+}
+
+.pixel-transition[data-category="social"] {
+  --pixel-accent: #f08bb4;
+  --pixel-accent2: #ffd166;
+}
+
+.pixel-panel {
+  width: min(420px, 82vw);
+  padding: 12px;
+  border: 3px solid var(--pixel-accent);
+  background: #0b0e1c;
+  box-shadow:
+    0 0 0 3px #0b0e1c,
+    0 0 0 5px rgba(255, 255, 255, 0.18),
+    0 24px 60px rgba(0, 0, 0, 0.65);
+  image-rendering: pixelated;
+}
+
+.pixel-screen {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: #000;
+}
+
+.pixel-screen canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.pixel-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.22) 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.pixel-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 2px 8px;
+  color: var(--pixel-accent);
+}
+
+.pixel-kicker {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+}
+
+.pixel-label {
+  font-family: "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--pixel-accent2);
+}
+
+.pixel-progress {
+  height: 8px;
+  padding: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #05070f;
+}
+
+.pixel-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pixel-accent) 0 6px,
+    transparent 6px 9px
+  );
+  transition: width 0.06s linear;
+}
+
+.pixel-hint {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-align: center;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -2516,5 +2654,31 @@ dialog.game-dialog[open] {
 @media (max-width: 360px) {
   .brand-name {
     display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .pixel-panel {
+    width: min(360px, 88vw);
+    padding: 10px;
+  }
+
+  .pixel-kicker {
+    font-size: 17px;
+  }
+
+  .pixel-label {
+    font-size: 10px;
+  }
+
+  .pixel-hint {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-transition,
+  .pixel-progress span {
+    transition: none;
   }
 }

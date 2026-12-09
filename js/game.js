@@ -92,6 +92,7 @@
     settingBgm: $("#setting-bgm"),
     settingSfx: $("#setting-sfx"),
     settingSpeed: $("#setting-speed"),
+    settingTransitions: $("#setting-transitions"),
     btnResetSave: $("#btn-reset-save"),
 
     dialogGallery: $("#dialog-gallery"),
@@ -135,7 +136,7 @@
   /* ── 儲存與設定 ─────────────────────────── */
 
   function loadSettings() {
-    const defaults = { bgm: true, sfx: true, speed: "normal" };
+    const defaults = { bgm: true, sfx: true, speed: "normal", transitions: true };
     try {
       const raw = localStorage.getItem(GAME.settingsKey);
       return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
@@ -158,10 +159,30 @@
       if (!raw) return null;
       const data = JSON.parse(raw);
       if (!data || data.version !== 1 || !data.stats) return null;
-      return data;
+      return hydrateState(data);
     } catch {
       return null;
     }
+  }
+
+  function hydrateState(save) {
+    if (!save) return save;
+    save.flags = {
+      noble: false,
+      starlight: 0,
+      catAdopted: false,
+      catRoofSeen: false,
+      catRescued: false,
+      luluFriend: false,
+      luluClose: false,
+      ...(save.flags || {}),
+    };
+    save.seenEvents = Array.isArray(save.seenEvents) ? save.seenEvents : [];
+    save.log = Array.isArray(save.log) ? save.log : [];
+    save.eventSeenAt = save.eventSeenAt && typeof save.eventSeenAt === "object" ? save.eventSeenAt : {};
+    save.dryTurns = Number.isFinite(save.dryTurns) ? save.dryTurns : 0;
+    save.lastEventId = save.lastEventId || null;
+    return save;
   }
 
   function persist() {
@@ -339,6 +360,7 @@
     els.settingBgm.checked = !!settings.bgm;
     els.settingSfx.checked = !!settings.sfx;
     els.settingSpeed.value = settings.speed || "normal";
+    els.settingTransitions.checked = settings.transitions !== false;
   }
 
   function updateMusicButton() {
@@ -477,6 +499,11 @@
       saveSettings();
     });
 
+    els.settingTransitions.addEventListener("change", () => {
+      settings.transitions = els.settingTransitions.checked;
+      saveSettings();
+    });
+
     els.btnResetSave.addEventListener("click", () => {
       askConfirm(
         "清除目前存檔？",
@@ -594,8 +621,19 @@
       stress: GAME.startStress,
       mood: GAME.startMood,
       money: GAME.startMoney,
-      flags: { noble: false, starlight: 0 },
+      flags: {
+        noble: false,
+        starlight: 0,
+        catAdopted: false,
+        catRoofSeen: false,
+        catRescued: false,
+        luluFriend: false,
+        luluClose: false,
+      },
       seenEvents: [],
+      eventSeenAt: {},
+      dryTurns: 0,
+      lastEventId: null,
       log: [],
       portraitMood: "surprised",
       lastResult: null,
@@ -906,6 +944,9 @@
     if (result.illness) {
       chips.push(`<span class="summary-chip neg">身體不適</span>`);
     }
+    if (result.micro) {
+      chips.push(`<span class="summary-chip micro">✦ 小插曲</span>`);
+    }
     els.summaryChips.innerHTML = chips.length
       ? chips.join("")
       : `<span class="summary-empty">這個月平靜地過去了。</span>`;
@@ -972,7 +1013,7 @@
 
   /* ── 活動 ───────────────────────────────── */
 
-  function chooseActivity(id) {
+  async function chooseActivity(id) {
     if (!state || busy || state.finished) return;
     if (waitingForContinue) {
       toast("請先點「繼續」進入下一個月。");
@@ -1000,6 +1041,17 @@
     state.lastResult = result;
     state.portraitMood = result.portraitMood;
 
+    if (settings.transitions !== false && typeof PixelTransition !== "undefined") {
+      try {
+        await PixelTransition.play(activity.cat, { reduced: reducedMotion() });
+      } catch {
+        /* 過場失敗不應中斷遊戲 */
+      }
+    }
+
+    const event = determineEvent(activity, result);
+    if (!event) applyMicroEvent(activity, result);
+
     setScene(activity.scene);
     renderPortrait(true);
     renderTopbar();
@@ -1010,7 +1062,6 @@
     say("旁白", result.text);
     addLog(`第 ${state.turn} 回合 · ${activity.name}`, result.logText);
 
-    const event = determineEvent(activity, result);
     if (event) {
       state.pendingEvent = { kind: event.kind, id: event.id };
       persist();
@@ -1113,6 +1164,24 @@
     star_whisper: "home_night",
     rain: "home_day",
     tea: "home_day",
+    forbidden_book: "home_day",
+    observatory_night: "night",
+    magic_outburst: "home_night",
+    poetry_recital: "town",
+    lost_wallet: "town",
+    shop_recommendation: "town",
+    warehouse_accident: "town",
+    merchant_caravan: "town",
+    dream_sea: "night",
+    hot_spring: "home_day",
+    cat_roof: "home_night",
+    garden_nap: "home_day",
+    cat_gift: "home_day",
+    street_poet: "town",
+    charity_bazaar: "church",
+    ball_invitation: "castle",
+    lulu_letter: "home_day",
+    lulu_wedding: "church",
     illness: "home_night",
     star1: "forest",
     star2: "town",
@@ -1129,6 +1198,12 @@
         if (state.money < value) return false;
       } else if (key === "starlight") {
         if ((state.flags.starlight || 0) < value) return false;
+      } else if (key === "mood") {
+        if (state.mood < value) return false;
+      } else if (key === "stress") {
+        if (state.stress < value) return false;
+      } else if (key === "flags") {
+        if (!flagsMatch(value, true)) return false;
       } else if ((state.stats[key] || 0) < value) {
         return false;
       }
@@ -1136,38 +1211,132 @@
     return true;
   }
 
+  function flagsMatch(expected, fallback = true) {
+    if (!expected) return true;
+    return Object.entries(expected).every(([key, value]) => {
+      const actual = !!state.flags[key];
+      return actual === (value === undefined ? fallback : !!value);
+    });
+  }
+
+  function resetEventPity() {
+    if (!state) return;
+    state.dryTurns = 0;
+    state.lastEventId = null;
+  }
+
+  function eventCategoryName(cat) {
+    const found = CATEGORIES.find((category) => category.id === cat);
+    return found ? found.name : "";
+  }
+
+  function eventWeight(event, activity) {
+    let weight = event.weight ?? 1;
+    if (event.cat === activity.cat) weight *= 2;
+    else if (event.cat && event.cat !== "any") weight *= 0.6;
+    if (event.id === state.lastEventId) weight *= 0.15;
+    const last = state.eventSeenAt?.[event.id];
+    if (last != null && state.turn - last <= 2) weight *= 0.4;
+    return weight;
+  }
+
+  function eligibleRandomEvents(activity) {
+    const seen = new Set(state.seenEvents || []);
+    return RANDOM_EVENTS.filter((event) => {
+      if (event.once !== false && seen.has(event.id)) return false;
+      if (!requirementsMet(event.requires)) return false;
+      if (!flagsMatch(event.requiresFlags, true)) return false;
+      if (
+        event.excludesFlags &&
+        Object.entries(event.excludesFlags).some(([key, value]) => !!state.flags[key] === !!value)
+      ) {
+        return false;
+      }
+      if (event.minTurn && state.turn < event.minTurn) return false;
+      if (event.maxTurn && state.turn > event.maxTurn) return false;
+      if (event.requiresMood != null && state.mood < event.requiresMood) return false;
+      if (event.requiresStress != null && state.stress < event.requiresStress) return false;
+      const last = state.eventSeenAt?.[event.id];
+      if (last != null && state.turn - last < (event.cooldown ?? 6)) return false;
+      return true;
+    });
+  }
+
+  function pickRandomEvent(activity) {
+    const pool = eligibleRandomEvents(activity);
+    if (!pool.length) return null;
+
+    const total = pool.reduce((sum, event) => sum + eventWeight(event, activity), 0);
+    let roll = Math.random() * total;
+    for (const event of pool) {
+      roll -= eventWeight(event, activity);
+      if (roll <= 0) return event;
+    }
+    return pool[pool.length - 1];
+  }
+
   function determineEvent(activity, result) {
     if (result.illness) {
+      resetEventPity();
       return { kind: "random", id: ILLNESS_EVENT.id, data: ILLNESS_EVENT };
     }
 
     const story = STORY_EVENTS[state.turn];
     if (story) {
+      resetEventPity();
       return { kind: "story", id: story.id, data: story };
     }
 
     const birthday = BIRTHDAY_EVENTS[state.turn];
     if (birthday) {
+      resetEventPity();
       return { kind: "birthday", id: birthday.id, data: birthday };
     }
 
-    const chance = 0.3 + (activity.eventBoost || 0);
+    const chance = Math.min(
+      GAME.eventChanceMax,
+      GAME.eventChance + (activity.eventBoost || 0) + (state.dryTurns || 0) * GAME.eventPityStep
+    );
     if (Math.random() < chance) {
-      const ev = pickRandomEvent();
-      if (ev) return { kind: "random", id: ev.id, data: ev };
+      const event = pickRandomEvent(activity);
+      if (event) {
+        state.dryTurns = 0;
+        state.lastEventId = event.id;
+        state.eventSeenAt[event.id] = state.turn;
+        return { kind: "random", id: event.id, data: event };
+      }
     }
+    state.dryTurns = (state.dryTurns || 0) + 1;
     return null;
   }
 
-  function pickRandomEvent() {
-    const seen = new Set(state.seenEvents || []);
-    const pool = RANDOM_EVENTS.filter((ev) => {
-      if (ev.once !== false && seen.has(ev.id)) return false;
-      if (!requirementsMet(ev.requires)) return false;
-      return true;
-    });
+  function pickMicroEvent(activity) {
+    if (Math.random() >= GAME.microChance) return null;
+    const pool = MICRO_EVENTS.filter((event) => event.cat === activity.cat || event.cat === "any");
     if (!pool.length) return null;
-    return pool[rand(pool.length)];
+    const total = pool.reduce((sum, event) => sum + (event.weight ?? 1), 0);
+    let roll = Math.random() * total;
+    for (const event of pool) {
+      roll -= event.weight ?? 1;
+      if (roll <= 0) return event;
+    }
+    return pool[pool.length - 1];
+  }
+
+  function applyMicroEvent(activity, result) {
+    const micro = pickMicroEvent(activity);
+    if (!micro) return;
+    const deltas = applyEffects(micro.effects);
+    for (const [key, value] of Object.entries(deltas)) {
+      if (!value) continue;
+      if (key === "money") result.moneyDelta += value;
+      else if (key === "stress") result.stressDelta += value;
+      else if (key === "mood") result.moodDelta += value;
+      else result.deltas[key] = (result.deltas[key] || 0) + value;
+    }
+    result.micro = micro;
+    result.text += `\n\n${micro.text}`;
+    result.logText += ` ${micro.text}`;
   }
 
   function rehydrateEvent(pending) {
@@ -1179,8 +1348,7 @@
       return Object.values(BIRTHDAY_EVENTS).find((e) => e.id === pending.id) || null;
     }
     if (pending.id === ILLNESS_EVENT.id) return ILLNESS_EVENT;
-    const ev = RANDOM_EVENTS.find((e) => e.id === pending.id);
-    return ev ? { kind: "random", id: ev.id, data: ev } : null;
+    return RANDOM_EVENTS.find((e) => e.id === pending.id) || null;
   }
 
   function showEvent(event) {
@@ -1196,8 +1364,15 @@
     busy = true;
     waitingForContinue = false;
     lastEventResultText = "";
+    const categoryName = eventCategoryName(data.cat);
     els.eventKicker.textContent =
-      event.kind === "story" ? "主線事件" : event.kind === "birthday" ? "生日" : "突發事件";
+      event.kind === "story"
+        ? "主線事件"
+        : event.kind === "birthday"
+        ? "生日"
+        : categoryName
+        ? `${categoryName}事件`
+        : "突發事件";
     els.eventTitle.textContent = replaceName(data.title);
     els.eventText.textContent = replaceName(data.text);
     els.eventIcon.src = `assets/img/ui/events/${data.icon || "star"}.webp`;
@@ -1232,7 +1407,7 @@
 
   function resolveChoice(index) {
     if (!pendingEvent || !state) return;
-    const data = pendingEvent.data || rehydrateEvent(pendingEvent)?.data;
+    const data = pendingEvent.data || rehydrateEvent(pendingEvent);
     if (!data) return;
     const choice = data.choices?.[index];
     if (!choice) return;
@@ -1559,6 +1734,54 @@
     getSettings: () => settings,
     finish: () => {
       if (state) finishGame();
+    },
+    previewTransition: (category = "study", duration = 1200) =>
+      PixelTransition.play(category, { duration }),
+    listEvents: () =>
+      RANDOM_EVENTS.map((event) => ({
+        id: event.id,
+        title: event.title,
+        cat: event.cat,
+        once: event.once !== false,
+        weight: event.weight ?? 1,
+        cooldown: event.cooldown ?? 6,
+        minTurn: event.minTurn ?? null,
+      })),
+    listMicroEvents: () => MICRO_EVENTS.map((event) => ({ id: event.id, cat: event.cat })),
+    eligibleEvents: (cat = "study") =>
+      eligibleRandomEvents({ cat }).map((event) => ({
+        id: event.id,
+        cat: event.cat,
+        weight: eventWeight(event, { cat }),
+      })),
+    debugDetermine: (cat = "study") =>
+      determineEvent({ cat, eventBoost: 0 }, { illness: false }),
+    forceEvent: (id) => {
+      if (!state) return false;
+      const event = RANDOM_EVENTS.find((candidate) => candidate.id === id);
+      if (!event) return false;
+      busy = false;
+      waitingForContinue = false;
+      state.pendingEvent = { kind: "random", id: event.id };
+      persist();
+      setScene(EVENT_SCENES[event.id] || "home_day");
+      showEvent({ kind: "random", id: event.id, data: event });
+      return true;
+    },
+    setTurn: (turn) => {
+      if (!state) return false;
+      state.turn = clamp(Number(turn) || 1, 1, GAME.totalTurns);
+      state.lastResult = null;
+      state.pendingEvent = null;
+      state.portraitMood = defaultMood();
+      waitingForContinue = false;
+      busy = false;
+      renderAll();
+      resetScene();
+      setScene("home_day");
+      setPortrait(stageForAge(turnInfo(state.turn).age), state.portraitMood, true);
+      persist();
+      return state.turn;
     },
   };
 

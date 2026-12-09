@@ -97,7 +97,7 @@ async function main() {
   ok("style.css 圖片參照");
 
   // JS 語法
-  for (const file of ["js/data.js", "js/audio.js", "js/game.js"]) {
+  for (const file of ["js/data.js", "js/audio.js", "js/pixel.js", "js/game.js"]) {
     try {
       execFileSync(process.execPath, ["--check", path.join(ROOT, file)], { stdio: "pipe" });
     } catch (error) {

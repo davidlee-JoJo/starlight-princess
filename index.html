@@ -290,6 +290,11 @@
             <option value="instant">立即顯示</option>
           </select>
         </label>
+        <label class="switch-row">
+          <span><strong>8-bit 過場</strong><small>選擇活動後的像素動畫</small></span>
+          <input type="checkbox" id="setting-transitions" checked>
+          <span class="switch" aria-hidden="true"></span>
+        </label>
       </div>
       <div class="settings-danger">
         <p><strong>重新開始</strong><small>這會清除目前的自動存檔，但保留結局畫廊。</small></p>
@@ -363,6 +368,22 @@
     </div>
   </dialog>
 
+  <!-- ═══════════ 8-bit 類別過場 ═══════════ -->
+  <div class="pixel-transition" id="pixel-transition" hidden aria-hidden="true">
+    <div class="pixel-panel">
+      <div class="pixel-screen">
+        <canvas id="pixel-canvas" width="160" height="120"></canvas>
+        <span class="pixel-scanlines" aria-hidden="true"></span>
+      </div>
+      <div class="pixel-meta">
+        <span class="pixel-kicker" id="pixel-transition-kicker">修養</span>
+        <span class="pixel-label" id="pixel-transition-label">STUDY</span>
+      </div>
+      <div class="pixel-progress"><span id="pixel-transition-progress"></span></div>
+      <p class="pixel-hint">點擊或按鍵跳過</p>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <noscript>
@@ -371,6 +392,7 @@
 
   <script src="js/data.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/pixel.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

@@ -15,6 +15,10 @@ const GAME = {
   startMoney: 500,
   startStress: 10,
   startMood: 70,
+  eventChance: 0.3,
+  eventPityStep: 0.06,
+  eventChanceMax: 0.55,
+  microChance: 0.35,
 };
 
 const STAT_DEFS = [
@@ -222,16 +226,16 @@ const ACTIVITIES = [
 
 const RANDOM_EVENTS = [
   {
-    id: "stray_cat", title: "迷路的小貓", icon: "cat", once: true,
+    id: "stray_cat", title: "迷路的小貓", icon: "cat", cat: "rest", once: true, weight: 1,
     text: "家門口蹲著一隻髒兮兮的小貓，牠抬頭看著{name}，尾巴輕輕掃過地面。",
     choices: [
-      { label: "帶牠回家", hint: "心情 ↑ 道德 ↑", effects: { mood: 8, morality: 2 }, result: "小貓吃飽後蜷在她腿上睡著了。她替牠取名叫「星屑」。" },
+      { label: "帶牠回家", hint: "心情 ↑ 道德 ↑", effects: { mood: 8, morality: 2, flags: { catAdopted: true } }, result: "小貓吃飽後蜷在她腿上睡著了。她替牠取名叫「星屑」。" },
       { label: "分一點麵包給牠", hint: "金錢 −20、心情 ↑", requires: { money: 20 }, effects: { money: -20, mood: 4 }, result: "小貓吃完麵包，蹭了蹭她的鞋尖才離開。" },
       { label: "請教會收留牠", hint: "道德 ↑", effects: { morality: 1 }, result: "修士答應照顧小貓。她回頭看了好幾次，才捨得走。" },
     ],
   },
   {
-    id: "merchant", title: "旅行商人", icon: "moneybag", once: true,
+    id: "merchant", title: "旅行商人", icon: "moneybag", cat: "social", once: true, weight: 1,
     text: "一位披著斗篷的商人攤開貨物：泛黃的魔法書、鑲著星石的髮飾，還有一瓶據說能讓人作好夢的藥水。",
     choices: [
       { label: "買下魔法書", hint: "金錢 −120、智力 ↑ 魔法 ↑", requires: { money: 120 }, effects: { money: -120, intellect: 3, magic: 2 }, result: "書頁間夾著一張手繪星圖，她如獲至寶。" },
@@ -240,7 +244,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "meteor", title: "流星雨", icon: "star", once: true,
+    id: "meteor", title: "流星雨", icon: "star", cat: "rest", once: true, weight: 1,
     text: "今晚的星丘格外明亮，流星一顆接一顆劃過天際。{name}拉著你一起抬頭。",
     choices: [
       { label: "一起許願", hint: "心情 ↑ 魔法 ↑", effects: { mood: 10, magic: 2 }, result: "她閉上眼睛許了很久的願，睜開眼時，臉頰被星光照得發亮。" },
@@ -248,7 +252,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "thief", title: "市集小偷", icon: "moneybag", once: true,
+    id: "thief", title: "市集小偷", icon: "moneybag", cat: "social", once: true, weight: 1,
     text: "市集傳來尖叫聲，一個瘦小的身影撞開人群，手裡抓著麵包店老闆的錢袋。",
     choices: [
       { label: "追上去", hint: "武藝檢定", check: { stat: "combat", dc: 28 }, success: { effects: { money: 80, morality: 2 }, result: "她追了兩條街，把小偷堵在巷口。老闆塞給她一袋金幣當謝禮。" }, fail: { effects: { stamina: -5, stress: 4 }, result: "她在轉角絆了一跤，只能看著小偷消失在人群裡。" } },
@@ -256,7 +260,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "noble_letter", title: "貴族的邀請", icon: "letter", once: true, requires: { grace: 35 },
+    id: "noble_letter", title: "貴族的邀請", icon: "letter", cat: "social", once: true, weight: 1, requires: { grace: 35 },
     text: "一封燙金邀請函送到家門口：王城的年輕伯爵邀請{name}參加花園茶會。",
     choices: [
       { label: "盛裝赴約", hint: "金錢 −50、魅力 ↑ 氣質 ↑", requires: { money: 50 }, effects: { money: -50, charm: 4, grace: 2, flags: { noble: true } }, result: "她在茶會上舉止得體，伯爵夫人親自為她倒了一杯茶。" },
@@ -264,7 +268,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "church_task", title: "教會的委託", icon: "letter", once: true,
+    id: "church_task", title: "教會的委託", icon: "letter", cat: "work", once: true, weight: 1,
     text: "修士請{name}幫忙整理一批要送到偏遠村莊的藥草與冬衣。",
     choices: [
       { label: "接下委託", hint: "金錢 +40、道德 ↑ 壓力 ↑", effects: { money: 40, morality: 4, stress: 3 }, result: "她跟著馬車顛簸了一整天，把物資送到村民手中。" },
@@ -272,7 +276,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "fairy", title: "妖精的惡作劇", icon: "potion", once: true,
+    id: "fairy", title: "妖精的惡作劇", icon: "potion", cat: "rest", once: true, weight: 1,
     text: "森林深處傳來細小的笑聲。一隻巴掌大的妖精把{name}的髮帶掛在樹梢上，得意地晃著腳。",
     choices: [
       { label: "陪祂玩一會兒", hint: "心情 ↑ 魔法 ↑", effects: { mood: 8, magic: 2 }, result: "妖精玩累了，把髮帶還給她，還在她掌心留下一點會發光的粉末。" },
@@ -280,7 +284,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "festival", title: "豐收祭", icon: "cake", once: true,
+    id: "festival", title: "豐收祭", icon: "cake", cat: "social", once: true, weight: 1, minTurn: 6,
     text: "王都廣場舉辦豐收祭，空氣裡滿是烤蘋果與蜂蜜的香氣。",
     choices: [
       { label: "下場跳舞", hint: "魅力 ↑ 心情 ↑", effects: { charm: 3, mood: 8 }, result: "她牽著陌生人的手轉了一圈又一圈，笑得比燈籠還亮。" },
@@ -288,7 +292,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "black_cat", title: "黑貓的預言", icon: "cat", once: true,
+    id: "black_cat", title: "黑貓的預言", icon: "cat", cat: "rest", once: true, weight: 1,
     text: "一隻黑貓坐在圍牆上，琥珀色的眼睛直直望著{name}，像在等她開口。",
     choices: [
       { label: "聽牠說話", hint: "魔法 ↑ 壓力 ↑", effects: { magic: 3, stress: 5 }, result: "黑貓只說了一句：「星星記得所有被遺忘的名字。」然後跳下圍牆。" },
@@ -296,7 +300,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "bookstore", title: "舊書店", icon: "book", once: true,
+    id: "bookstore", title: "舊書店", icon: "book", cat: "study", once: true, weight: 1,
     text: "街角新開了一家舊書店，老闆說今天所有書都半價。",
     choices: [
       { label: "淘一本星象書", hint: "金錢 −60、智力 ↑", requires: { money: 60 }, effects: { money: -60, intellect: 4 }, result: "書頁邊緣寫滿前一位讀者的筆記，字跡秀氣而認真。" },
@@ -304,7 +308,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "tournament", title: "比武大會", icon: "sword", once: true, requires: { combat: 40 },
+    id: "tournament", title: "比武大會", icon: "sword", cat: "work", once: true, weight: 1, requires: { combat: 40 }, minTurn: 10,
     text: "王城舉辦比武大會，廣場上擠滿了人。報名處的牌子寫著：優勝者可得一百五十金。",
     choices: [
       { label: "報名參加", hint: "武藝檢定", check: { stat: "combat", dc: 48 }, success: { effects: { combat: 5, money: 150, stress: 10 }, result: "她一路打進決賽，最後以半招之差贏得勝利。全場都在喊她的名字。" }, fail: { effects: { stamina: -6, mood: -5, stress: 6 }, result: "她在第二輪遇上強敵，雖然輸了，卻學到了寶貴的一課。" } },
@@ -312,15 +316,15 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "friend", title: "朋友的煩惱", icon: "heart", once: true,
+    id: "friend", title: "朋友的煩惱", icon: "heart", cat: "social", once: true, weight: 1,
     text: "鎮上的女孩露露紅著眼睛來找{name}，說她和最好的朋友吵架了。",
     choices: [
-      { label: "坐下來聽她說", hint: "道德 ↑ 心情 ↑", effects: { morality: 3, mood: 5 }, result: "她沒有給建議，只是靜靜聽完。露露離開時，肩膀已經不再那麼緊繃。" },
+      { label: "坐下來聽她說", hint: "道德 ↑ 心情 ↑", effects: { morality: 3, mood: 5, flags: { luluFriend: true } }, result: "她沒有給建議，只是靜靜聽完。露露離開時，肩膀已經不再那麼緊繃。" },
       { label: "說自己現在很忙", hint: "壓力 ↓ 心情 ↓", effects: { stress: -2, mood: -3 }, result: "露露低聲說了句「沒關係」就走了。她看著朋友的背影，心裡有點空。" },
     ],
   },
   {
-    id: "star_whisper", title: "星之低語", icon: "star", once: false, requires: { starlight: 1 },
+    id: "star_whisper", title: "星之低語", icon: "star", cat: "rest", once: false, weight: 0.9, cooldown: 8, requires: { starlight: 1 },
     text: "夜深了，星之碎片在窗台上發出微弱的共鳴，像是在呼喚{name}。",
     choices: [
       { label: "靜心冥想", hint: "魔法 ↑ 壓力 ↓", effects: { magic: 3, stress: -5, mood: 4 }, result: "她順著星光的節奏呼吸，感覺整個人被溫柔地托住。" },
@@ -328,7 +332,7 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "rain", title: "連日大雨", icon: "rain", once: false,
+    id: "rain", title: "連日大雨", icon: "rain", cat: "rest", once: false, weight: 0.8, cooldown: 8,
     text: "雨下了整整一週，小屋的窗玻璃上全是水痕。",
     choices: [
       { label: "在家讀書", hint: "智力 ↑ 壓力 ↑", effects: { intellect: 3, stress: 3 }, result: "她把雨聲當成背景音樂，讀完了一整本厚厚的書。" },
@@ -336,13 +340,218 @@ const RANDOM_EVENTS = [
     ],
   },
   {
-    id: "tea", title: "午後茶會", icon: "tea", once: false,
+    id: "tea", title: "午後茶會", icon: "tea", cat: "social", once: false, weight: 0.8, cooldown: 8,
     text: "鄰居夫人邀請{name}到她家喝下午茶，桌上擺著剛烤好的司康與玫瑰果醬。",
     choices: [
       { label: "欣然赴約", hint: "金錢 −40、魅力 ↑ 氣質 ↑", requires: { money: 40 }, effects: { money: -40, charm: 2, grace: 2, mood: 5 }, result: "她學會了如何把果醬抹得優雅，也聽到了一些王都的趣聞。" },
       { label: "留在家裡", hint: "壓力 ↓", effects: { stress: -5, mood: 2 }, result: "她泡了一杯自己的茶，坐在窗邊看雲。" },
     ],
   },
+
+  // ── 修養事件 ──
+  {
+    id: "forbidden_book", title: "禁書區的低語", icon: "book", cat: "study", once: true, weight: 1.2,
+    requires: { intellect: 25 },
+    text: "王都圖書館的禁書區沒有上鎖。{name}在書架最深處，發現一本沒有書名的黑色典籍，書頁邊緣泛著微光。",
+    choices: [
+      { label: "翻開閱讀", hint: "智力 ↑ 魔法 ↑ 壓力 ↑", effects: { intellect: 4, magic: 3, stress: 8 }, result: "書頁上的文字像星塵一樣鑽進她的腦海。她讀懂了，也記住了不該記住的東西。" },
+      { label: "抄下幾頁", hint: "智力 ↑ 道德 ↑", effects: { intellect: 2, morality: 2, stress: 3 }, result: "她只抄下安全的部分，把書放回原位。離開時，她覺得書架後有人輕輕嘆了口氣。" },
+      { label: "交給圖書館員", hint: "道德 ↑ 心情 ↑", effects: { morality: 4, mood: 4 }, result: "老圖書館員接過書，沉默了很久，最後對她說：「有些門，關著是為了保護裡面的人。」" },
+    ],
+  },
+  {
+    id: "observatory_night", title: "星象台之夜", icon: "star", cat: "study", once: false, weight: 1, cooldown: 10,
+    requires: { magic: 20 }, minTurn: 4,
+    text: "王都天文台的塔頂亮著燈。守塔人說今晚有百年一次的星象，問{name}要不要留下來看。",
+    choices: [
+      { label: "留下觀星", hint: "魔法 ↑ 智力 ↑ 心情 ↑", effects: { magic: 4, intellect: 2, mood: 6 }, result: "她看著星圖在夜空裡一頁頁展開，直到東方泛白才想起要回家。" },
+      { label: "幫忙整理星圖", hint: "金錢 +40、智力 ↑ 壓力 ↑", effects: { money: 40, stress: 3, intellect: 2 }, result: "她協助守塔人校對了一整晚的紀錄，換來一小袋謝禮與一句「下次再來」。" },
+      { label: "早點回去", hint: "壓力 ↓ 心情 ↑", effects: { stress: -4, mood: 2 }, result: "她向守塔人道別。回家的路上，她還是忍不住回頭看了好幾次。" },
+    ],
+  },
+  {
+    id: "magic_outburst", title: "魔法失控", icon: "flame", cat: "study", once: true, weight: 1.3,
+    requires: { magic: 15 },
+    text: "魔法課上，{name}的咒文突然失控。星砂像暴風一樣散開，整間教室的紙張都浮了起來。",
+    choices: [
+      { label: "穩住咒文", hint: "魔法檢定", check: { stat: "magic", dc: 40 }, success: { effects: { magic: 5, charm: 2, stress: 4 }, result: "她深吸一口氣，把星砂重新收束成一道細細的光。老師點了點頭。" }, fail: { effects: { stress: 10, stamina: -4, mood: -3 }, result: "星砂炸開，她跌坐在地。老師及時張開結界，但她的手臂還是被劃傷了。" } },
+      { label: "請老師幫忙", hint: "壓力 ↓ 道德 ↑", effects: { stress: -2, morality: 2, magic: 1 }, result: "老師揮手讓紙張落回原位，沒有責備她，只說：「知道什麼時候求助，也是魔法的一部分。」" },
+      { label: "假裝沒事", hint: "壓力 ↑ 心情 ↓", effects: { stress: 6, mood: -4 }, result: "她若無其事地撿起課本，但整堂課都不敢再碰咒文。" },
+    ],
+  },
+  {
+    id: "poetry_recital", title: "詩歌朗誦會", icon: "book", cat: "study", once: true, weight: 1,
+    requires: { art: 20 },
+    text: "鎮上的詩歌朗誦會貼出公告，歡迎任何人上台。{name}把寫好的詩藏在口袋裡，站在會場外猶豫。",
+    choices: [
+      { label: "上台朗誦", hint: "魅力 ↑ 氣質 ↑ 壓力 ↑", effects: { charm: 4, grace: 2, stress: 5, mood: 4 }, result: "她的聲音一開始有些發抖，但唸到最後一段時，全場安靜得只剩她的呼吸。" },
+      { label: "在台下旁聽", hint: "心情 ↑ 智力 ↑ 藝術 ↑", effects: { mood: 4, intellect: 2, art: 1 }, result: "她坐在最後一排，把喜歡的句子抄進筆記本。回家後，她寫了一首新的詩。" },
+      { label: "把詩送給詩人", hint: "藝術 ↑ 道德 ↑", effects: { art: 3, morality: 2, mood: 3 }, result: "老詩人讀完後笑了：「這首詩裡有一顆還沒決定要發光的星星。」" },
+    ],
+  },
+
+  // ── 工作事件 ──
+  {
+    id: "lost_wallet", title: "客人的遺失物", icon: "moneybag", cat: "work", once: true, weight: 1.2,
+    text: "打烊前，{name}在桌腳邊撿到一個沉甸甸的錢包。裡面有金幣，還有一張孩子的畫像。",
+    choices: [
+      { label: "交給店長", hint: "道德 ↑ 心情 ↑", effects: { morality: 4, mood: 3 }, result: "隔天失主回來，握著她的手道謝。店長把這件事寫在櫃檯的小黑板上。" },
+      { label: "留在身邊", hint: "金錢 +120、道德 ↓ 壓力 ↑", effects: { money: 120, morality: -6, stress: 3 }, result: "她把錢包收進抽屜。那晚她翻來覆去，總覺得有人在外面敲門。" },
+      { label: "在原地等失主", hint: "體力 ↓ 道德 ↑ 金錢 +20", effects: { stamina: -2, morality: 3, money: 20 }, result: "她等到街燈亮起，終於看見一個慌張的旅人跑回來。對方硬塞給她一點謝禮。" },
+    ],
+  },
+  {
+    id: "shop_recommendation", title: "店長的推薦", icon: "letter", cat: "work", once: true, weight: 1,
+    requires: { charm: 30 },
+    text: "裁縫店的老闆說，王城商行正在找一位年輕的助手，問{name}有沒有興趣。",
+    choices: [
+      { label: "接受推薦", hint: "金錢 +150、壓力 ↑ 魅力 ↑", effects: { money: 150, stress: 8, charm: 2 }, result: "她走進商行那天，發現裡面的每個人都穿著她曾經縫過的衣服。" },
+      { label: "婉拒好意", hint: "心情 ↑ 道德 ↑", effects: { mood: 4, morality: 2 }, result: "她謝謝老闆的信任，說自己還想在小鎮多學一陣子。老闆笑著拍拍她的肩。" },
+      { label: "推薦給朋友", hint: "道德 ↑ 魅力 ↑ 心情 ↑", effects: { morality: 4, charm: 2, mood: 3 }, result: "她把機會讓給了更需要的人。朋友後來寄來一封信，說那裡的風景很好。" },
+    ],
+  },
+  {
+    id: "warehouse_accident", title: "貨倉意外", icon: "flame", cat: "work", once: true, weight: 1.2,
+    requires: { stamina: 30 },
+    text: "貨倉的架子突然發出斷裂聲。一個孩子還站在下面，貨物正往下傾倒。",
+    choices: [
+      { label: "衝過去救人", hint: "武藝檢定", check: { stat: "combat", dc: 36 }, success: { effects: { morality: 4, money: 60, stamina: -2 }, result: "她撲過去把孩子推開，貨物擦著她的肩膀砸在地上。老闆堅持塞給她一筆謝禮。" }, fail: { effects: { stamina: -8, stress: 8, morality: 2 }, result: "她護住了孩子，自己的腳卻被木箱壓傷。孩子平安，她卻得休息好幾天。" } },
+      { label: "大聲警告", hint: "道德 ↑ 壓力 ↑", effects: { morality: 2, stress: 4, mood: -2 }, result: "孩子聽見喊聲跑開，貨物砸在空地上。沒有人受傷，但她整晚都在發抖。" },
+      { label: "先保住自己", hint: "壓力 ↓ 道德 ↓ 心情 ↓", effects: { stress: -2, morality: -4, mood: -3 }, result: "她退到安全的地方。事後沒有人責怪她，但她一直記得那個孩子驚恐的眼神。" },
+    ],
+  },
+  {
+    id: "merchant_caravan", title: "旅行商隊", icon: "moneybag", cat: "work", once: false, weight: 0.8, cooldown: 12, minTurn: 12,
+    text: "旅行商隊要在王都與邊境之間往返，領隊問{name}要不要隨行，幫忙記帳與照顧貨物。",
+    choices: [
+      { label: "隨隊出發", hint: "金錢 +180、壓力 ↑ 體力 ↓", effects: { money: 180, stress: 12, stamina: -3, intellect: 2 }, result: "她跟著商隊走了十天，看見邊境的星空比王都更亮。" },
+      { label: "留在小鎮", hint: "心情 ↑ 家事 ↑", effects: { mood: 5, housework: 1 }, result: "她婉拒了邀請。那天晚上，她把自己的小屋打掃得特別乾淨。" },
+      { label: "只送到城門", hint: "金錢 +60、心情 ↑", effects: { money: 60, mood: 2, stress: 2 }, result: "她送商隊到城門，領隊分給她一小袋車馬費，說下次再一起走更遠。" },
+    ],
+  },
+
+  // ── 生活事件 ──
+  {
+    id: "dream_sea", title: "夢中的星海", icon: "star", cat: "rest", once: false, weight: 0.9, cooldown: 8,
+    requires: { starlight: 1 },
+    text: "夜裡，{name}夢見自己站在一片發光的海上。星之碎片在胸口輕輕震動，像是在替她指路。",
+    choices: [
+      { label: "追尋星光", hint: "魔法 ↑ 心情 ↑ 壓力 ↓", effects: { magic: 4, mood: 8, stress: -3 }, result: "她在夢裡走了很久，醒來時手心還留著一點溫度。" },
+      { label: "停下來看海", hint: "壓力 ↓ 心情 ↑", effects: { stress: -8, mood: 5 }, result: "她沒有追，只是靜靜看著浪。醒來後，她覺得心裡某個地方被擦亮了。" },
+      { label: "呼喚星星", hint: "魔法 ↑ 心情 ↑", effects: { magic: 2, mood: 3, stress: -2 }, result: "遠處傳來一聲溫柔的回應。她醒來時，窗外的星星正落在她枕邊。" },
+    ],
+  },
+  {
+    id: "hot_spring", title: "溫泉旅館", icon: "tea", cat: "rest", once: false, weight: 0.9, cooldown: 8,
+    requires: { money: 100 },
+    text: "山腳下新開了一間溫泉旅館。老闆說，今晚的湯池正好能看到星星。",
+    choices: [
+      { label: "去泡溫泉", hint: "金錢 −80、壓力大幅下降", effects: { money: -80, stress: -25, mood: 10, stamina: 2 }, result: "熱氣把她的疲憊一點一點帶走。她靠在池邊，看見星星在霧氣裡一閃一閃。" },
+      { label: "在家泡茶", hint: "壓力 ↓ 心情 ↑ 家事 ↑", effects: { stress: -8, mood: 3, housework: 1 }, result: "她燒了一壺熱水，坐在窗邊慢慢喝。雖然沒有溫泉，卻也很安靜。" },
+      { label: "幫旅館打掃換住宿", hint: "家事 ↑ 壓力 ↓ 金錢 −20", effects: { money: -20, housework: 3, stress: -12, mood: 6 }, result: "她幫忙整理客房，換來一晚住宿。老闆還多給了她一籃剛蒸好的包子。" },
+    ],
+  },
+  {
+    id: "cat_roof", title: "屋頂的貓", icon: "cat", cat: "rest", once: true, weight: 1.1,
+    requiresFlags: { catAdopted: true }, minTurn: 5,
+    text: "星屑不見了。{name}找了好久，才發現牠蹲在屋頂上，對著一顆特別亮的星星發呆。",
+    choices: [
+      { label: "陪牠看星星", hint: "心情 ↑ 壓力 ↓", effects: { mood: 6, stress: -4, flags: { catRoofSeen: true } }, result: "她爬上屋頂，坐在星屑旁邊。貓咪把頭靠在她肩上，呼嚕聲蓋過了夜風。" },
+      { label: "小心把牠抱下來", hint: "體力 ↓ 道德 ↑", effects: { stamina: -2, morality: 3, flags: { catRoofSeen: true, catRescued: true } }, result: "她踩著搖晃的瓦片把星屑抱回屋裡。貓咪在她懷裡掙扎了一下，最後還是乖乖窩好。" },
+      { label: "在下面叫牠", hint: "心情 ↑", effects: { mood: 2, flags: { catRoofSeen: true } }, result: "星屑看了她一眼，慢吞吞地沿著牆跳下來。她發誓下次一定要把窗戶關好。" },
+    ],
+  },
+  {
+    id: "garden_nap", title: "花園午睡", icon: "heart", cat: "rest", once: false, weight: 0.9, cooldown: 8,
+    requiresStress: 30,
+    text: "午後的陽光落在花園長椅上，{name}原本只是想坐一下，眼皮卻越來越重。",
+    choices: [
+      { label: "好好睡一覺", hint: "壓力大幅下降、心情 ↑", effects: { stress: -12, mood: 8, stamina: 1 }, result: "她醒來時，身上蓋著一件不知道誰留下的外套，花瓣落在她的頭髮上。" },
+      { label: "把花園畫下來", hint: "藝術 ↑ 心情 ↑", effects: { art: 4, mood: 4, stress: -4 }, result: "她畫到一半又睡著了。醒來後，畫紙上多了一隻歪歪的蝴蝶。" },
+      { label: "起來走一走", hint: "體力 ↑ 心情 ↑", effects: { stamina: 1, mood: 3, stress: -3 }, result: "她伸了個懶腰，沿著花圃慢慢走了一圈。" },
+    ],
+  },
+  {
+    id: "cat_gift", title: "星屑的禮物", icon: "cat", cat: "rest", once: true, weight: 0.9,
+    requiresFlags: { catRoofSeen: true }, minTurn: 8,
+    text: "清晨，{name}在門口發現一隻死老鼠。星屑坐在旁邊，尾巴翹得高高的，一臉得意。",
+    choices: [
+      { label: "摸摸牠的頭", hint: "心情 ↑ 道德 ↑", effects: { mood: 8, morality: 1 }, result: "她蹲下來摸摸星屑。貓咪把獵物推到她腳邊，像是把全世界最珍貴的寶物送給了她。" },
+      { label: "把獵物埋起來", hint: "道德 ↑ 家事 ↑ 心情 ↑", effects: { morality: 3, housework: 2, mood: 3 }, result: "她在花園裡挖了個小坑。星屑全程監工，似乎對這個處理方式不太滿意。" },
+      { label: "帶去給教堂的貓", hint: "道德 ↑ 心情 ↑", effects: { morality: 4, mood: 4 }, result: "修士哭笑不得地收下這份「禮物」。教堂的老貓倒是很滿意。" },
+    ],
+  },
+
+  // ── 社交事件 ──
+  {
+    id: "street_poet", title: "街頭詩人", icon: "book", cat: "social", once: false, weight: 1, cooldown: 10,
+    requires: { art: 20 },
+    text: "市集角落有個街頭詩人，正用粉筆在地上寫詩。圍觀的人不多，他卻唸得很認真。",
+    choices: [
+      { label: "打賞詩人", hint: "金錢 −30、藝術 ↑ 心情 ↑", effects: { money: -30, art: 3, mood: 5 }, result: "詩人收下金幣，替她即興寫了一首關於星星的短詩。" },
+      { label: "和他聊詩", hint: "魅力 ↑ 智力 ↑ 藝術 ↑", effects: { charm: 3, intellect: 2, art: 2 }, result: "他們聊到路燈亮起。臨走前，詩人說：「你心裡也有一首還沒寫完的詩。」" },
+      { label: "靜靜聽完", hint: "心情 ↑ 壓力 ↓", effects: { mood: 4, stress: -2 }, result: "她站在人群最後面，把整首詩聽完才離開。" },
+    ],
+  },
+  {
+    id: "charity_bazaar", title: "孤兒院義賣", icon: "heart", cat: "social", once: true, weight: 1,
+    requires: { morality: 40 },
+    text: "教堂前的廣場舉辦義賣，為孤兒院籌措冬衣。修士問{name}願不願意幫忙。",
+    choices: [
+      { label: "捐款", hint: "金錢 −100、道德 ↑ 心情 ↑", effects: { money: -100, morality: 5, mood: 5 }, result: "她沒有留下名字，只把錢袋放進捐款箱。孩子們後來畫了一張卡片放在教堂門口。" },
+      { label: "幫忙義賣", hint: "家事 ↑ 魅力 ↑ 壓力 ↑", effects: { housework: 3, charm: 3, stress: 4, morality: 3 }, result: "她從早忙到晚，嗓子都啞了。收攤時，孩子們圍著她唱了一首歌。" },
+      { label: "只買一件小東西", hint: "金錢 −20、道德 ↑ 心情 ↑", effects: { money: -20, morality: 2, mood: 3 }, result: "她買了一條手織圍巾。雖然不貴，但她整個冬天都戴著。" },
+    ],
+  },
+  {
+    id: "ball_invitation", title: "舞會邀約", icon: "letter", cat: "social", once: true, weight: 1,
+    requires: { grace: 40 }, minTurn: 10,
+    text: "王城的舞會邀請函又送來了。這次不是茶會，而是正式的星夜舞會。",
+    choices: [
+      { label: "盛裝赴約", hint: "金錢 −80、魅力 ↑ 氣質 ↑", effects: { money: -80, charm: 5, grace: 3, mood: 4, flags: { noble: true } }, result: "她在舞池中央旋轉，裙襬像一朵盛開的花。有人低聲問：「那位就是星丘的姑娘嗎？」" },
+      { label: "婉拒邀請", hint: "心情 ↑ 壓力 ↓", effects: { mood: 3, stress: -3 }, result: "她把邀請函收進抽屜，泡了一杯茶。今晚的星丘比王城更適合她。" },
+      { label: "帶朋友一起去", hint: "金錢 −100、魅力 ↑ 道德 ↑", effects: { money: -100, charm: 3, morality: 3, mood: 6, flags: { noble: true } }, result: "她挽著朋友的手走進舞廳。兩個人都不太會跳舞，卻笑了一整晚。" },
+    ],
+  },
+  {
+    id: "lulu_letter", title: "老朋友來信", icon: "letter", cat: "social", once: true, weight: 1,
+    requiresFlags: { luluFriend: true }, minTurn: 10,
+    text: "露露寄來一封信，信紙上有淡淡的薰衣草香。她說自己要去遠方旅行，問{name}要不要一起。",
+    choices: [
+      { label: "回信答應", hint: "心情 ↑ 道德 ↑ 壓力 ↑", effects: { mood: 6, morality: 2, stress: 2, flags: { luluClose: true } }, result: "她寫了長長的回信，最後在信封上畫了一顆星星。" },
+      { label: "回信婉拒", hint: "心情 ↑ 壓力 ↓", effects: { mood: 3, stress: -3 }, result: "她祝露露一路平安，並約好等她回來再一起喝茶。" },
+      { label: "暫時不拆信", hint: "壓力 ↓ 心情 ↓", effects: { stress: -2, mood: -2 }, result: "她把信放在窗邊，看了好幾天，最後還是沒有拆開。" },
+    ],
+  },
+  {
+    id: "lulu_wedding", title: "露露的婚禮", icon: "heart", cat: "social", once: true, weight: 0.9,
+    requiresFlags: { luluClose: true }, minTurn: 30,
+    text: "露露要結婚了。喜帖上寫著她的名字，還有一行小字：「如果你能來，我會很高興。」",
+    choices: [
+      { label: "參加婚禮", hint: "金錢 −60、魅力 ↑ 心情 ↑", effects: { money: -60, charm: 3, mood: 10, morality: 2 }, result: "她坐在台下，看著露露走過紅毯，忽然想起很多年前那個紅著眼睛來找她的小女孩。" },
+      { label: "送一份禮物", hint: "金錢 −100、道德 ↑ 心情 ↑", effects: { money: -100, morality: 4, mood: 6 }, result: "她挑了一對星形耳環，附上一張卡片：「願你往後的日子，都有星星照路。」" },
+      { label: "寫信祝福", hint: "心情 ↑ 道德 ↑", effects: { mood: 3, morality: 2 }, result: "她沒有去，但寫了一封很長的信。露露回信說，她把信讀給新郎聽了。" },
+    ],
+  },
+];
+
+const MICRO_EVENTS = [
+  { id: "micro_study_tea", cat: "study", weight: 1, text: "圖書館管理員請她喝了一杯熱茶。", effects: { mood: 2, stress: -2 } },
+  { id: "micro_study_note", cat: "study", weight: 1, text: "她在舊書裡找到一張手寫星圖。", effects: { intellect: 1, art: 1 } },
+  { id: "micro_study_rain", cat: "study", weight: 1, text: "雨聲剛好適合背誦。", effects: { intellect: 1, stress: -1 } },
+  { id: "micro_study_star", cat: "study", weight: 1, text: "窗外的星星對她眨了一下眼。", effects: { magic: 1, mood: 2 } },
+  { id: "micro_work_tip", cat: "work", weight: 1, text: "客人多給了一點小費。", effects: { money: 15, mood: 1 } },
+  { id: "micro_work_recipe", cat: "work", weight: 1, text: "廚房阿姨教她一道湯。", effects: { housework: 2 } },
+  { id: "micro_work_song", cat: "work", weight: 1, text: "同事哼了一首歌，她記住了旋律。", effects: { art: 1, mood: 2 } },
+  { id: "micro_work_rest", cat: "work", weight: 1, text: "店長讓她提早休息。", effects: { stress: -3 } },
+  { id: "micro_rest_cat", cat: "rest", weight: 1, text: "貓咪在窗台陪她打盹。", effects: { mood: 3 } },
+  { id: "micro_rest_flower", cat: "rest", weight: 1, text: "她在路邊摘到一朵小花。", effects: { mood: 2, charm: 1 } },
+  { id: "micro_rest_dream", cat: "rest", weight: 1, text: "她夢見自己飛過星海。", effects: { magic: 1, stress: -2 } },
+  { id: "micro_rest_bread", cat: "rest", weight: 1, text: "烤麵包的香氣充滿小屋。", effects: { housework: 1, mood: 2 } },
+  { id: "micro_social_gossip", cat: "social", weight: 1, text: "她聽到一段有趣的王都傳聞。", effects: { intellect: 1, mood: 1 } },
+  { id: "micro_social_flower", cat: "social", weight: 1, text: "花店老闆送她一枝花。", effects: { charm: 1, mood: 2 } },
+  { id: "micro_social_laugh", cat: "social", weight: 1, text: "孩子們的笑聲讓她放鬆下來。", effects: { stress: -2, mood: 2 } },
+  { id: "micro_social_letter", cat: "social", weight: 1, text: "她收到一封短短的問候信。", effects: { morality: 1, mood: 2 } },
 ];
 
 const ILLNESS_EVENT = {

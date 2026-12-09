@@ -141,6 +141,18 @@ const AudioEngine = (() => {
       case "ending":
         [261.6, 329.6, 392, 523.3].forEach((f, i) => tone(f, t + i * 0.16, 2.2, 0.04, "sine", sfxBus));
         break;
+      case "pixel_study":
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, t + i * 0.07, 0.11, 0.03, "square", sfxBus));
+        break;
+      case "pixel_work":
+        [392, 493.88, 587.33, 783.99].forEach((f, i) => tone(f, t + i * 0.06, 0.1, 0.03, "square", sfxBus));
+        break;
+      case "pixel_rest":
+        [440, 523.25, 659.25].forEach((f, i) => tone(f, t + i * 0.12, 0.28, 0.026, "triangle", sfxBus));
+        break;
+      case "pixel_social":
+        [659.25, 783.99, 987.77].forEach((f, i) => tone(f, t + i * 0.08, 0.12, 0.028, "square", sfxBus));
+        break;
       default:
         break;
     }
