@@ -2319,10 +2319,13 @@ dialog.game-dialog[open] {
   }
 
   .scene-bottom {
+    flex-direction: column;
+    align-items: stretch;
     gap: 8px;
   }
 
   .btn-continue {
+    width: 100%;
     padding: 10px 14px;
     font-size: 14px;
   }

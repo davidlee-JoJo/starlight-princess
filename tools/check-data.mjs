@@ -28,7 +28,7 @@ function readData() {
   vm.createContext(context);
   vm.runInContext(
     `${source}\n;globalThis.__DATA__ = {
-      GAME, STAT_DEFS, CATEGORIES, ACTIVITIES, RANDOM_EVENTS, MICRO_EVENTS,
+      GAME, STAT_DEFS, CATEGORIES, ACTIVITIES, ACTIVITY_FLAVOR, RANDOM_EVENTS, MICRO_EVENTS,
       STORY_EVENTS, BIRTHDAY_EVENTS, ENDINGS, ILLNESS_EVENT
     };`,
     context,
@@ -172,8 +172,42 @@ function main() {
     for (const key of Object.keys(activity.gains || {})) {
       if (!statKeys.has(key)) fail(`活動使用未知能力：${activity.id} -> ${key}`);
     }
+    for (const [field, minimum] of [["narrate", 5], ["quote", 5]]) {
+      const pool = activity[field];
+      if (!Array.isArray(pool) || pool.length < minimum) {
+        fail(`活動 ${activity.id} 的 ${field} 至少需要 ${minimum} 句`);
+        continue;
+      }
+      if (new Set(pool).size !== pool.length) fail(`活動 ${activity.id} 的 ${field} 有重複句子`);
+      for (const line of pool) {
+        if (typeof line !== "string" || !line.trim()) fail(`活動 ${activity.id} 的 ${field} 有空句子`);
+      }
+    }
   }
-  ok(`活動資料（${data.ACTIVITIES.length} 個）`);
+  ok(`活動資料（${data.ACTIVITIES.length} 個，每個 5 種敘述／台詞）`);
+
+  const flavor = data.ACTIVITY_FLAVOR;
+  const flavorGroups = {
+    stage: ["child", "teen", "adult"],
+    mood: ["happy", "sad"],
+    stress: ["high"],
+    repeat: ["first", "third", "sixth"],
+    category: [...categoryIds],
+  };
+  for (const [group, keys] of Object.entries(flavorGroups)) {
+    for (const key of keys) {
+      const pool = flavor?.[group]?.[key];
+      if (!Array.isArray(pool) || pool.length < 2) {
+        fail(`情境句 ${group}.${key} 至少需要 2 句`);
+        continue;
+      }
+      if (new Set(pool).size !== pool.length) fail(`情境句 ${group}.${key} 有重複句子`);
+      for (const line of pool) {
+        if (typeof line !== "string" || !line.trim()) fail(`情境句 ${group}.${key} 有空句子`);
+      }
+    }
+  }
+  ok("活動情境句（年齡／心情／壓力／重複次數／類別）");
 
   if (!(data.GAME.eventChance > 0 && data.GAME.eventChance < 1)) fail("eventChance 設定無效");
   if (!(data.GAME.microChance > 0 && data.GAME.microChance < 1)) fail("microChance 設定無效");

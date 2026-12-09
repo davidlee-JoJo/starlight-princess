@@ -182,6 +182,11 @@
     save.eventSeenAt = save.eventSeenAt && typeof save.eventSeenAt === "object" ? save.eventSeenAt : {};
     save.dryTurns = Number.isFinite(save.dryTurns) ? save.dryTurns : 0;
     save.lastEventId = save.lastEventId || null;
+    save.activityCounts = save.activityCounts && typeof save.activityCounts === "object" ? save.activityCounts : {};
+    save.activityLastVariant =
+      save.activityLastVariant && typeof save.activityLastVariant === "object"
+        ? save.activityLastVariant
+        : {};
     return save;
   }
 
@@ -634,6 +639,8 @@
       eventSeenAt: {},
       dryTurns: 0,
       lastEventId: null,
+      activityCounts: {},
+      activityLastVariant: {},
       log: [],
       portraitMood: "surprised",
       lastResult: null,
@@ -1079,8 +1086,67 @@
     AudioEngine.sfx("stat");
   }
 
+  function pickActivityText(activity, count) {
+    const narratePool = Array.isArray(activity.narrate) ? activity.narrate : [activity.narrate];
+    const quotePool = Array.isArray(activity.quote) ? activity.quote : [activity.quote];
+    const last = state.activityLastVariant?.[activity.id] || {};
+
+    let narrateIndex = rand(narratePool.length);
+    if (narratePool.length > 1 && narrateIndex === last.narrate) {
+      narrateIndex = (narrateIndex + 1 + rand(narratePool.length - 1)) % narratePool.length;
+    }
+
+    let quoteIndex = rand(quotePool.length);
+    if (quotePool.length > 1 && quoteIndex === last.quote) {
+      quoteIndex = (quoteIndex + 1 + rand(quotePool.length - 1)) % quotePool.length;
+    }
+
+    if (narrateIndex === last.narrate && quoteIndex === last.quote) {
+      quoteIndex = (quoteIndex + 1) % quotePool.length;
+    }
+
+    state.activityLastVariant[activity.id] = { narrate: narrateIndex, quote: quoteIndex };
+
+    return {
+      narrate: narratePool[narrateIndex],
+      quote: quotePool[quoteIndex],
+      narrateIndex,
+      quoteIndex,
+      flavors: pickFlavorLines(activity, count),
+    };
+  }
+
+  function pickFlavorLines(activity, count) {
+    const stage = stageForAge(turnInfo(state.turn).age);
+    const moodBand = state.mood >= 75 ? "happy" : state.mood <= 30 ? "sad" : null;
+    const used = new Set();
+    const lines = [];
+
+    const add = (pool, chance) => {
+      if (!pool || lines.length >= 1 || Math.random() >= chance) return;
+      const available = pool.filter((line) => !used.has(line));
+      if (!available.length) return;
+      const line = available[rand(available.length)];
+      used.add(line);
+      lines.push(line);
+    };
+
+    if (count === 1) add(ACTIVITY_FLAVOR.repeat.first, 0.8);
+    else if (count >= 6) add(ACTIVITY_FLAVOR.repeat.sixth, 0.7);
+    else if (count >= 3) add(ACTIVITY_FLAVOR.repeat.third, 0.6);
+
+    if (moodBand) add(ACTIVITY_FLAVOR.mood[moodBand], 0.55);
+    if (state.stress >= 70) add(ACTIVITY_FLAVOR.stress.high, 0.7);
+    add(ACTIVITY_FLAVOR.stage[stage], 0.35);
+    add(ACTIVITY_FLAVOR.category[activity.cat], 0.25);
+
+    return lines;
+  }
+
   function applyActivity(activity) {
     const before = { stress: state.stress, mood: state.mood, money: state.money };
+    const activityCount = (state.activityCounts[activity.id] || 0) + 1;
+    state.activityCounts[activity.id] = activityCount;
     const moodMult = state.mood >= 75 ? 1.15 : state.mood <= 30 ? 0.85 : 1;
     const stressMult = state.stress >= 80 ? 0.7 : 1;
     const deltas = {};
@@ -1126,9 +1192,11 @@
     if (activity.cat === "work" && state.stress >= 60) portraitMood = "sad";
     if (riskHappened) portraitMood = "angry";
 
-    const text = `${activity.narrate}\n\n「${activity.quote}」${riskText ? `\n\n${riskText}` : ""}`;
+    const variant = pickActivityText(activity, activityCount);
+    const flavorText = variant.flavors.length ? `\n\n${variant.flavors.join("\n")}` : "";
+    const text = `${variant.narrate}${flavorText}\n\n「${variant.quote}」${riskText ? `\n\n${riskText}` : ""}`;
     const summary = effectSummary(deltas, moneyDelta, stressDelta, moodDelta);
-    const logText = `${activity.narrate}${riskText ? ` ${riskText}` : ""}${summary ? `（${summary}）` : ""}`;
+    const logText = `${variant.narrate}${variant.flavors.length ? ` ${variant.flavors.join(" ")}` : ""}${riskText ? ` ${riskText}` : ""}${summary ? `（${summary}）` : ""}`;
 
     return {
       activityId: activity.id,
@@ -1136,6 +1204,11 @@
       scene: activity.scene,
       text,
       logText,
+      variant: {
+        narrate: variant.narrateIndex,
+        quote: variant.quoteIndex,
+        flavors: variant.flavors,
+      },
       deltas,
       moneyDelta,
       stressDelta,
@@ -1748,6 +1821,19 @@
         minTurn: event.minTurn ?? null,
       })),
     listMicroEvents: () => MICRO_EVENTS.map((event) => ({ id: event.id, cat: event.cat })),
+    previewActivity: (id, count) => {
+      const activity = ACTIVITIES.find((candidate) => candidate.id === id);
+      if (!activity || !state) return null;
+      const nextCount = count ?? (state.activityCounts?.[id] || 0) + 1;
+      const variant = pickActivityText(activity, nextCount);
+      return {
+        id,
+        count: nextCount,
+        narrate: variant.narrate,
+        quote: variant.quote,
+        flavors: variant.flavors,
+      };
+    },
     eligibleEvents: (cat = "study") =>
       eligibleRandomEvents({ cat }).map((event) => ({
         id: event.id,
@@ -1773,6 +1859,8 @@
       state.turn = clamp(Number(turn) || 1, 1, GAME.totalTurns);
       state.lastResult = null;
       state.pendingEvent = null;
+      state.finished = false;
+      state.endingId = null;
       state.portraitMood = defaultMood();
       waitingForContinue = false;
       busy = false;
